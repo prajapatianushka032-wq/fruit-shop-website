@@ -1,0 +1,9 @@
+{
+  "name": "fruit-shop-workspace",
+  "private": true,
+  "scripts": {
+    "dev": "npm --prefix fresh-basket-react run dev",
+    "build": "npm --prefix fresh-basket-react run build",
+    "preview": "npm --prefix fresh-basket-react run preview"
+  }
+}
