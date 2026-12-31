@@ -3,7 +3,7 @@
   "private": true,
   "scripts": {
     "dev": "npm --prefix fresh-basket-react run dev",
-    "build": "npm --prefix fresh-basket-react run build",
+    "build": "npm --prefix fresh-basket-react install && npm --prefix fresh-basket-react run build",
     "preview": "npm --prefix fresh-basket-react run preview"
   }
 }
