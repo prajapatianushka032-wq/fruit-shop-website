@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from 'react';
-import { FILTER_TABS, PRODUCTS } from '../data/fruits.js';
+import { ALL_ITEMS, FILTER_TABS } from '../data/fruits.js';
 import ProductCard from './ProductCard.jsx';
 
 export default function ProductsSection({
@@ -12,11 +12,12 @@ export default function ProductsSection({
 }) {
   const [searchQuery, setSearchQuery] = useState('');
   const [sortBy, setSortBy] = useState('featured');
+  const [showAll, setShowAll] = useState(false);
 
   const visibleProducts = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
 
-    const filtered = PRODUCTS.filter((p) => {
+    const filtered = ALL_ITEMS.filter((p) => {
       const matchesCategory =
         activeFilter === 'all' ||
         p.category === activeFilter ||
@@ -38,19 +39,24 @@ export default function ProductsSection({
       sorted.sort((a, b) => b.price - a.price);
     } else if (sortBy === 'rating') {
       sorted.sort((a, b) => b.rating - a.rating);
+    } else if (sortBy === 'newest') {
+      sorted.sort((a, b) => Number(Boolean(b.isNew)) - Number(Boolean(a.isNew)));
     }
 
     return sorted;
   }, [activeFilter, searchQuery, sortBy]);
 
+  const shouldSlice = activeFilter === 'all' && !searchQuery.trim() && !showAll;
+  const displayed = shouldSlice ? visibleProducts.slice(0, 12) : visibleProducts;
+
   return (
     <section className="section products-section" id="shop">
       <div className="container">
         <div className="section-header">
-          <span className="section-tag">Fresh Picks</span>
-          <h2 className="section-title">Featured Fruits</h2>
+          <span className="section-tag">Full Collection</span>
+          <h2 className="section-title">Explore All Fresh Products</h2>
           <p className="section-desc">
-            Hand-selected today for peak sweetness, vibrant color, and unbeatable farm-to-table value.
+            Search, filter, and sort across our expanded collection of fresh, seasonal, organic fruits, dry fruits, and curated combos.
           </p>
         </div>
 
@@ -65,8 +71,8 @@ export default function ProductsSection({
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search fruits (e.g. Apple, Mango, Organic)..."
-              aria-label="Search featured fruits"
+              placeholder="Search fruits by name (Apple, Mango, Badam, Combo)..."
+              aria-label="Search fruits by name"
             />
             {searchQuery && (
               <button
@@ -90,7 +96,8 @@ export default function ProductsSection({
               <option value="featured">Featured</option>
               <option value="price-asc">Price: Low to High</option>
               <option value="price-desc">Price: High to Low</option>
-              <option value="rating">Highest Rated</option>
+              <option value="rating">Top Rated</option>
+              <option value="newest">New Arrivals</option>
             </select>
           </div>
         </div>
@@ -103,16 +110,23 @@ export default function ProductsSection({
               className={`filter-btn ${activeFilter === tab.id ? 'active' : ''}`}
               role="tab"
               aria-selected={activeFilter === tab.id}
-              onClick={() => onChangeFilter(tab.id)}
+              onClick={() => {
+                onChangeFilter(tab.id);
+                setShowAll(false);
+              }}
             >
               {tab.label}
             </button>
           ))}
         </div>
 
+        <p className="results-count">
+          Showing <strong>{displayed.length}</strong> of <strong>{visibleProducts.length}</strong> products
+        </p>
+
         {/* Products Grid */}
         <div className="products-grid">
-          {visibleProducts.length === 0 ? (
+          {displayed.length === 0 ? (
             <div className="empty-filter-msg">
               <h3>No matching fruits found 🌿</h3>
               <p>
@@ -132,7 +146,7 @@ export default function ProductsSection({
               </p>
             </div>
           ) : (
-            visibleProducts.map((product) => (
+            displayed.map((product) => (
               <ProductCard
                 key={product.id}
                 product={product}
@@ -144,6 +158,18 @@ export default function ProductsSection({
             ))
           )}
         </div>
+
+        {shouldSlice && visibleProducts.length > 12 && (
+          <div className="show-more-wrap">
+            <button
+              type="button"
+              className="btn btn-outline btn-lg"
+              onClick={() => setShowAll(true)}
+            >
+              Show All {visibleProducts.length} Products
+            </button>
+          </div>
+        )}
       </div>
     </section>
   );

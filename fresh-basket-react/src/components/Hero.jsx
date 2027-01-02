@@ -78,11 +78,11 @@ export default function Hero({ introDone }) {
           </div>
           <h1 className="hero-title hero-anim">
             Fresh Fruits, <br />
-            <span className="highlight-green">Fresh Lifestyle</span>
+            <span className="highlight-green">Fresh Happiness</span>
           </h1>
           <p className="hero-subtitle hero-anim">
-            Bringing Nature&apos;s Freshness Straight to Your Door. Hand-picked seasonal,
-            organic, and tropical fruits bursting with flavor and nutrition.
+            Hand-picked fresh, seasonal, and 100% organic fruits delivered farm-to-doorstep
+            every morning. Nourish your family with nature&apos;s finest harvest.
           </p>
           <div className="hero-buttons hero-anim">
             <a href="#shop" className="btn btn-primary btn-lg hero-shop-btn">
@@ -92,8 +92,8 @@ export default function Hero({ introDone }) {
                 <polyline points="12 5 19 12 12 19" />
               </svg>
             </a>
-            <a href="#categories" className="btn btn-outline btn-lg">
-              Explore Fruits
+            <a href="#dryfruits" className="btn btn-outline btn-lg">
+              Explore Collection
             </a>
           </div>
 

@@ -7,11 +7,14 @@ import Hero from './components/Hero.jsx';
 import Categories from './components/Categories.jsx';
 import ProductsSection from './components/ProductsSection.jsx';
 import BestSellers from './components/BestSellers.jsx';
+import DryFruitsSection from './components/DryFruitsSection.jsx';
+import CombosSection from './components/CombosSection.jsx';
 import SpecialOffers from './components/SpecialOffers.jsx';
 import WhyChooseUs from './components/WhyChooseUs.jsx';
 import AboutUs from './components/AboutUs.jsx';
 import Reviews from './components/Reviews.jsx';
 import Newsletter from './components/Newsletter.jsx';
+import ContactSection from './components/ContactSection.jsx';
 import Footer from './components/Footer.jsx';
 import CartDrawer from './components/CartDrawer.jsx';
 import WishlistDrawer from './components/WishlistDrawer.jsx';
@@ -126,31 +129,35 @@ export default function App() {
   }, []);
 
   const handleAddToCart = useCallback(
-    (id, qty = 1) => {
+    (id, qty = 1, pack) => {
       const item = ALL_ITEMS.find((i) => i.id === id);
       if (!item) return;
+      const cartKey = pack ? `${id}__${pack}` : id;
       setCart((prev) => {
-        const exists = prev.find((c) => c.id === id);
+        const exists = prev.find((c) => (c.cartKey || c.id) === cartKey);
         if (exists) {
-          return prev.map((c) => (c.id === id ? { ...c, qty: c.qty + qty } : c));
+          return prev.map((c) =>
+            (c.cartKey || c.id) === cartKey ? { ...c, qty: c.qty + qty } : c
+          );
         }
-        return [...prev, { id, qty }];
+        return [...prev, { id, cartKey, pack, qty }];
       });
-      showToast(`🛒 Added ${qty > 1 ? `${qty}x ` : ''}${item.name} to your basket!`);
+      const packLabel = pack ? ` (${pack})` : '';
+      showToast(`🛒 Added ${qty > 1 ? `${qty}x ` : ''}${item.name}${packLabel} to your basket!`);
     },
     [showToast]
   );
 
-  const handleUpdateQty = useCallback((id, delta) => {
+  const handleUpdateQty = useCallback((cartKey, delta) => {
     setCart((prev) =>
       prev
-        .map((c) => (c.id === id ? { ...c, qty: c.qty + delta } : c))
+        .map((c) => ((c.cartKey || c.id) === cartKey ? { ...c, qty: c.qty + delta } : c))
         .filter((c) => c.qty > 0)
     );
   }, []);
 
-  const handleRemoveFromCart = useCallback((id) => {
-    setCart((prev) => prev.filter((c) => c.id !== id));
+  const handleRemoveFromCart = useCallback((cartKey) => {
+    setCart((prev) => prev.filter((c) => (c.cartKey || c.id) !== cartKey));
   }, []);
 
   const handleToggleWishlist = useCallback(
@@ -194,6 +201,17 @@ export default function App() {
     [showToast]
   );
 
+  const handleContactMessage = useCallback(
+    (name) => {
+      if (!name) {
+        showToast('Please fill in your name, email, and message.', 'orange');
+        return;
+      }
+      showToast(`📩 Thanks ${name}! We received your message and will reply soon.`);
+    },
+    [showToast]
+  );
+
   const cartCount = cart.reduce((sum, item) => sum + item.qty, 0);
   const showBackdrop = overlay === 'cart' || overlay === 'wishlist' || overlay === 'mobile';
 
@@ -232,14 +250,30 @@ export default function App() {
           onToggleWishlist={handleToggleWishlist}
           onQuickView={setQuickViewProduct}
         />
+        <DryFruitsSection
+          wishlist={wishlist}
+          onAddToCart={handleAddToCart}
+          onToggleWishlist={handleToggleWishlist}
+          onQuickView={setQuickViewProduct}
+        />
+        <CombosSection
+          wishlist={wishlist}
+          onAddToCart={handleAddToCart}
+          onToggleWishlist={handleToggleWishlist}
+          onQuickView={setQuickViewProduct}
+        />
         <SpecialOffers onAddToCart={handleAddToCart} />
         <WhyChooseUs />
         <AboutUs onLearnMore={() => setOverlay('about')} />
         <Reviews />
         <Newsletter onSubscribe={handleSubscribe} />
+        <ContactSection onSendMessage={handleContactMessage} />
       </main>
 
-      <Footer />
+      <Footer
+        onSelectCategory={handleSelectCategory}
+        onSubscribe={handleSubscribe}
+      />
 
       <div
         className={`backdrop ${showBackdrop ? 'active' : ''}`}

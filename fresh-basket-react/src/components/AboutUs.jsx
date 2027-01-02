@@ -24,27 +24,45 @@ export default function AboutUs({ onLearnMore }) {
         </div>
 
         <div className="about-content">
-          <span className="section-tag">About Us</span>
-          <h2 className="section-title">Bringing Nature's Freshness to You</h2>
+          <span className="section-tag">Our Story</span>
+          <h2 className="section-title">Bringing Nature&apos;s Freshness to You</h2>
           <p className="about-text">
-            At <strong>Fresh Basket</strong>, we believe eating healthy should be effortless, joyful, and delicious.
-            What started as a small neighborhood fruit stand has grown into a trusted online fruit store partnering with over 40 certified local orchards and organic farms.
+            Founded with a simple mission — to deliver real, farm-fresh fruits without cold-storage delays — <strong>Fresh Basket</strong> partners directly with over 40 certified orchards and organic farms across India.
           </p>
           <p className="about-text">
-            Every single apple, mango, and berry goes through a careful hand-inspection process before it enters your basket — ensuring only the ripest, juiciest harvests reach your kitchen table.
+            From crisp Kashmiri apples and Ratnagiri mangoes to hand-sorted dry fruits, every item is checked for natural sweetness, aroma, and quality before leaving our store.
           </p>
 
-          <ul className="about-highlights">
-            <li>
-              <span className="check-icon">✓</span> Zero artificial ripening or chemical coatings
-            </li>
-            <li>
-              <span className="check-icon">✓</span> Eco-friendly recyclable kraft packaging
-            </li>
-            <li>
-              <span className="check-icon">✓</span> 100% Freshness Guarantee or instant replacement
-            </li>
-          </ul>
+          <div className="about-pillars">
+            <div className="pillar-item">
+              <span>🍎</span>
+              <div>
+                <strong>100% Fresh Fruits</strong>
+                <small>Harvested daily at peak ripeness</small>
+              </div>
+            </div>
+            <div className="pillar-item">
+              <span>🌿</span>
+              <div>
+                <strong>Organic Quality</strong>
+                <small>Zero chemical coatings or waxes</small>
+              </div>
+            </div>
+            <div className="pillar-item">
+              <span>🚚</span>
+              <div>
+                <strong>Farm Fresh Delivery</strong>
+                <small>Chilled doorstep drop in 2 hours</small>
+              </div>
+            </div>
+            <div className="pillar-item">
+              <span>✅</span>
+              <div>
+                <strong>Quality Assurance</strong>
+                <small>Instant replacement guarantee</small>
+              </div>
+            </div>
+          </div>
 
           <button className="btn btn-primary btn-lg" onClick={onLearnMore}>
             Learn More

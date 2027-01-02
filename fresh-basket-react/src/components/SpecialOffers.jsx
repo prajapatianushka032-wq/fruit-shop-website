@@ -27,7 +27,7 @@ export default function SpecialOffers({ onAddToCart }) {
             </p>
 
             <div className="combo-list">
-              {COMBOS.map((combo) => (
+              {COMBOS.slice(0, 2).map((combo) => (
                 <div key={combo.id} className="combo-chip">
                   <div>
                     <strong>{combo.name}</strong>

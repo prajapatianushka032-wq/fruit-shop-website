@@ -1,5 +1,5 @@
-import React from 'react';
-import { formatINR } from '../data/fruits.js';
+import React, { useState } from 'react';
+import { formatINR, PACK_SIZES, getPackPrice } from '../data/fruits.js';
 
 export default function ProductCard({
   product,
@@ -9,9 +9,27 @@ export default function ProductCard({
   onQuickView,
   showBestSellerBadge = false,
 }) {
+  const [selectedPack, setSelectedPack] = useState('250g');
+
+  const displayPrice = product.isDryFruit
+    ? getPackPrice(product.price, selectedPack)
+    : product.price;
+  const displayOriginal = product.isDryFruit
+    ? getPackPrice(product.originalPrice, selectedPack)
+    : product.originalPrice;
+  const displayUnit = product.isDryFruit ? selectedPack : product.unit;
+
   const discount = Math.round(
-    ((product.originalPrice - product.price) / product.originalPrice) * 100
+    ((displayOriginal - displayPrice) / displayOriginal) * 100
   );
+
+  function handleAdd() {
+    if (product.isDryFruit) {
+      onAddToCart(product.id, 1, selectedPack);
+    } else {
+      onAddToCart(product.id, 1);
+    }
+  }
 
   return (
     <article className="product-card">
@@ -20,6 +38,9 @@ export default function ProductCard({
           <span className="discount-badge">{discount}% OFF</span>
           {showBestSellerBadge && (
             <span className="bestseller-badge">★ Best Seller</span>
+          )}
+          {product.isNew && !showBestSellerBadge && (
+            <span className="new-badge">New</span>
           )}
         </div>
         <button
@@ -41,7 +62,7 @@ export default function ProductCard({
           <button
             type="button"
             className="quick-view-btn"
-            onClick={() => onQuickView(product)}
+            onClick={() => onQuickView({ ...product, selectedPack: product.isDryFruit ? selectedPack : undefined })}
             aria-label={`Quick view ${product.name}`}
           >
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -61,18 +82,33 @@ export default function ProductCard({
           </span>
         </div>
         <h3 className="product-title">{product.name}</h3>
-        <p className="product-unit">Per {product.unit}</p>
+        <p className="product-unit">{product.subtitle}</p>
+
+        {/* Pack size selector for Dry Fruits */}
+        {product.isDryFruit && (
+          <div className="pack-selector" role="group" aria-label="Select pack size">
+            {PACK_SIZES.map((pack) => (
+              <button
+                key={pack.id}
+                type="button"
+                className={`pack-pill ${selectedPack === pack.id ? 'active' : ''}`}
+                onClick={() => setSelectedPack(pack.id)}
+              >
+                {pack.label}
+              </button>
+            ))}
+          </div>
+        )}
+
         <div className="product-footer">
           <div className="price-wrap">
             <span className="price-current">
-              {formatINR(product.price)}
-              <small style={{ fontSize: '0.72em', fontWeight: 600, color: '#5a6b5e' }}>
-                /{product.unit}
-              </small>
+              {formatINR(displayPrice)}
+              <small className="price-unit-inline">/{displayUnit}</small>
             </span>
-            <span className="price-original">{formatINR(product.originalPrice)}</span>
+            <span className="price-original">{formatINR(displayOriginal)}</span>
           </div>
-          <button className="add-cart-btn" onClick={() => onAddToCart(product.id)}>
+          <button className="add-cart-btn" onClick={handleAdd}>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z" />
               <line x1="3" y1="6" x2="21" y2="6" />

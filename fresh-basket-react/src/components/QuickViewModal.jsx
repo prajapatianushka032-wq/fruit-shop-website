@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { formatINR } from '../data/fruits.js';
+import { formatINR, PACK_SIZES, getPackPrice } from '../data/fruits.js';
 
 export default function QuickViewModal({
   product,
@@ -9,19 +9,29 @@ export default function QuickViewModal({
   onToggleWishlist,
 }) {
   const [qty, setQty] = useState(1);
+  const [pack, setPack] = useState('250g');
 
   useEffect(() => {
     setQty(1);
+    setPack(product?.selectedPack || '250g');
   }, [product]);
 
   if (!product) return null;
 
+  const displayPrice = product.isDryFruit
+    ? getPackPrice(product.price, pack)
+    : product.price;
+  const displayOriginal = product.isDryFruit
+    ? getPackPrice(product.originalPrice, pack)
+    : product.originalPrice;
+  const displayUnit = product.isDryFruit ? pack : product.unit;
+
   const discount = Math.round(
-    ((product.originalPrice - product.price) / product.originalPrice) * 100
+    ((displayOriginal - displayPrice) / displayOriginal) * 100
   );
 
   function handleAdd() {
-    onAddToCart(product.id, qty);
+    onAddToCart(product.id, qty, product.isDryFruit ? pack : undefined);
     onClose();
   }
 
@@ -54,10 +64,25 @@ export default function QuickViewModal({
             <p className="qv-subtitle">{product.subtitle}</p>
 
             <div className="qv-price-row">
-              <span className="qv-price">{formatINR(product.price)}</span>
-              <span className="price-original">{formatINR(product.originalPrice)}</span>
-              <span className="qv-unit">/ {product.unit}</span>
+              <span className="qv-price">{formatINR(displayPrice)}</span>
+              <span className="price-original">{formatINR(displayOriginal)}</span>
+              <span className="qv-unit">/ {displayUnit}</span>
             </div>
+
+            {product.isDryFruit && (
+              <div className="pack-selector qv-pack-selector" role="group" aria-label="Select pack size">
+                {PACK_SIZES.map((p) => (
+                  <button
+                    key={p.id}
+                    type="button"
+                    className={`pack-pill ${pack === p.id ? 'active' : ''}`}
+                    onClick={() => setPack(p.id)}
+                  >
+                    {p.label}
+                  </button>
+                ))}
+              </div>
+            )}
 
             <p className="qv-desc">
               {product.description ||
@@ -92,7 +117,7 @@ export default function QuickViewModal({
               </div>
 
               <button type="button" className="btn btn-primary qv-add-btn" onClick={handleAdd}>
-                Add to Cart &bull; {formatINR(product.price * qty)}
+                Add to Cart &bull; {formatINR(displayPrice * qty)}
               </button>
 
               <button

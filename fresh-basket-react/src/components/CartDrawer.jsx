@@ -1,5 +1,5 @@
 import React from 'react';
-import { ALL_ITEMS, formatINR } from '../data/fruits.js';
+import { ALL_ITEMS, formatINR, getPackPrice } from '../data/fruits.js';
 
 export default function CartDrawer({
   isOpen,
@@ -12,13 +12,25 @@ export default function CartDrawer({
   const enriched = cart
     .map((entry) => {
       const item = ALL_ITEMS.find((i) => i.id === entry.id);
-      return item ? { ...item, qty: entry.qty } : null;
+      if (!item) return null;
+      const unitPrice = entry.pack ? getPackPrice(item.price, entry.pack) : item.price;
+      const unitOriginal = entry.pack
+        ? getPackPrice(item.originalPrice, entry.pack)
+        : item.originalPrice;
+      return {
+        ...item,
+        cartKey: entry.cartKey || entry.id,
+        pack: entry.pack,
+        unitPrice,
+        unitOriginal,
+        qty: entry.qty,
+      };
     })
     .filter(Boolean);
 
   const totalItems = enriched.reduce((sum, i) => sum + i.qty, 0);
-  const subtotal = enriched.reduce((sum, i) => sum + i.price * i.qty, 0);
-  const originalTotal = enriched.reduce((sum, i) => sum + i.originalPrice * i.qty, 0);
+  const subtotal = enriched.reduce((sum, i) => sum + i.unitPrice * i.qty, 0);
+  const originalTotal = enriched.reduce((sum, i) => sum + i.unitOriginal * i.qty, 0);
   const savings = Math.max(0, originalTotal - subtotal);
 
   return (
@@ -36,22 +48,25 @@ export default function CartDrawer({
           <div className="drawer-empty">
             <span>🧺</span>
             <strong>Your basket is empty</strong>
-            <p>Add some juicy, farm-fresh fruits to get started!</p>
+            <p>Add some juicy, farm-fresh fruits or dry fruits to get started!</p>
           </div>
         ) : (
           enriched.map((item) => (
-            <div key={item.id} className="drawer-item">
+            <div key={item.cartKey} className="drawer-item">
               <img src={item.image} alt={item.name} />
               <div className="drawer-item-info">
-                <h4>{item.name}</h4>
-                <div className="drawer-item-price">{formatINR(item.price * item.qty)}</div>
+                <h4>
+                  {item.name}{' '}
+                  {item.pack && <small className="cart-pack-tag">{item.pack}</small>}
+                </h4>
+                <div className="drawer-item-price">{formatINR(item.unitPrice * item.qty)}</div>
                 <div className="qty-controls">
-                  <button className="qty-btn" onClick={() => onUpdateQty(item.id, -1)} aria-label="Decrease quantity">−</button>
+                  <button className="qty-btn" onClick={() => onUpdateQty(item.cartKey, -1)} aria-label="Decrease quantity">−</button>
                   <span className="qty-value">{item.qty}</span>
-                  <button className="qty-btn" onClick={() => onUpdateQty(item.id, 1)} aria-label="Increase quantity">+</button>
+                  <button className="qty-btn" onClick={() => onUpdateQty(item.cartKey, 1)} aria-label="Increase quantity">+</button>
                 </div>
               </div>
-              <button className="remove-btn" onClick={() => onRemove(item.id)}>Remove</button>
+              <button className="remove-btn" onClick={() => onRemove(item.cartKey)}>Remove</button>
             </div>
           ))
         )}

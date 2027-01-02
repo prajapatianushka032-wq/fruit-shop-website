@@ -2,8 +2,9 @@ import React from 'react';
 
 const NAV_ITEMS = [
   { id: 'home', label: 'Home' },
-  { id: 'shop', label: 'Shop' },
-  { id: 'categories', label: 'Categories' },
+  { id: 'shop', label: 'Fruits' },
+  { id: 'dryfruits', label: 'Dry Fruits' },
+  { id: 'combos', label: 'Combos' },
   { id: 'about', label: 'About Us' },
   { id: 'contact', label: 'Contact' },
 ];

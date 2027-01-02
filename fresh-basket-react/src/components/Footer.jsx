@@ -1,9 +1,23 @@
-import React from 'react';
+import React, { useState } from 'react';
 
-export default function Footer() {
+export default function Footer({ onSelectCategory, onSubscribe }) {
+  const [email, setEmail] = useState('');
+
+  function handleFooterSub(e) {
+    e.preventDefault();
+    const trimmed = email.trim();
+    if (!trimmed || !trimmed.includes('@')) {
+      onSubscribe?.(null);
+      return;
+    }
+    onSubscribe?.(trimmed);
+    setEmail('');
+  }
+
   return (
-    <footer className="footer" id="contact">
-      <div className="container footer-grid">
+    <footer className="footer">
+      <div className="container footer-grid footer-grid-5">
+        {/* Brand */}
         <div className="footer-col footer-brand">
           <a href="#home" className="logo footer-logo">
             <span className="logo-icon" aria-hidden="true">
@@ -21,7 +35,7 @@ export default function Footer() {
             </span>
           </a>
           <p className="footer-desc">
-            Your neighborhood online orchard delivering hand-picked fresh, organic, and seasonal fruits directly from local farms to your doorstep.
+            India&apos;s trusted online fruit store delivering farm-fresh, organic, and seasonal fruits plus royal dry fruits straight to your home.
           </p>
           <div className="social-links" aria-label="Social Media">
             <a href="#contact" className="social-link" aria-label="Instagram">
@@ -39,49 +53,69 @@ export default function Footer() {
           </div>
         </div>
 
+        {/* Quick Links */}
         <div className="footer-col">
           <h4>Quick Links</h4>
           <ul>
             <li><a href="#home">Home</a></li>
             <li><a href="#shop">Shop Fruits</a></li>
-            <li><a href="#categories">Categories</a></li>
-            <li><a href="#offers">Special Offers</a></li>
+            <li><a href="#dryfruits">Dry Fruits</a></li>
+            <li><a href="#combos">Combo Packs</a></li>
             <li><a href="#about">About Us</a></li>
+            <li><a href="#contact">Contact</a></li>
           </ul>
         </div>
 
+        {/* Product Categories */}
         <div className="footer-col">
-          <h4>Customer Support</h4>
+          <h4>Categories</h4>
           <ul>
-            <li><a href="#contact">Delivery Information</a></li>
-            <li><a href="#contact">Freshness Guarantee</a></li>
-            <li><a href="#contact">Returns &amp; Refunds</a></li>
-            <li><a href="#contact">Privacy Policy</a></li>
-            <li><a href="#contact">FAQs</a></li>
+            <li><button type="button" className="footer-link-btn" onClick={() => onSelectCategory?.('fresh')}>Fresh Fruits</button></li>
+            <li><button type="button" className="footer-link-btn" onClick={() => onSelectCategory?.('organic')}>Organic Fruits</button></li>
+            <li><button type="button" className="footer-link-btn" onClick={() => onSelectCategory?.('seasonal')}>Seasonal Fruits</button></li>
+            <li><button type="button" className="footer-link-btn" onClick={() => onSelectCategory?.('dry')}>Dry Fruits</button></li>
+            <li><button type="button" className="footer-link-btn" onClick={() => onSelectCategory?.('combos')}>Gift Combos</button></li>
           </ul>
         </div>
 
+        {/* Contact Info */}
         <div className="footer-col">
-          <h4>Get in Touch</h4>
+          <h4>Contact Info</h4>
           <ul className="contact-list">
-            <li><span className="contact-emoji">📞</span><a href="tel:+18005553737">+1 (800) 555-FRESH</a></li>
-            <li><span className="contact-emoji">✉️</span><a href="mailto:hello@freshbasket.com">hello@freshbasket.com</a></li>
-            <li><span className="contact-emoji">📍</span><span>42 Orchard Lane, Green Valley Market, CA 94107</span></li>
-            <li><span className="contact-emoji">🕒</span><span>Mon – Sun: 7:00 AM – 9:00 PM</span></li>
+            <li><span className="contact-emoji">📞</span><a href="tel:+919876543210">+91 98765 43210</a></li>
+            <li><span className="contact-emoji">✉️</span><a href="mailto:hello@freshbasket.in">hello@freshbasket.in</a></li>
+            <li><span className="contact-emoji">📍</span><span>42 Orchard Lane, MG Road, Bengaluru 560001</span></li>
+            <li><span className="contact-emoji">🕒</span><span>7:00 AM – 9:30 PM Daily</span></li>
           </ul>
+        </div>
+
+        {/* Mini Newsletter */}
+        <div className="footer-col">
+          <h4>Newsletter</h4>
+          <p className="footer-mini-desc">Get fresh harvest alerts &amp; exclusive combo offers.</p>
+          <form className="footer-newsletter" onSubmit={handleFooterSub} noValidate>
+            <input
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="Your email..."
+              aria-label="Footer newsletter email"
+            />
+            <button type="submit" className="btn btn-orange btn-sm">Join</button>
+          </form>
         </div>
       </div>
 
       <div className="footer-bottom">
         <div className="container footer-bottom-inner">
-          <p>&copy; 2026 Fresh Basket – Fresh Fruit Store. All rights reserved.</p>
+          <p>&copy; 2027 Fresh Basket – Fresh Fruit Store. All rights reserved.</p>
           <div className="payment-methods" aria-label="Accepted payment methods">
             <span className="payment-label">We Accept:</span>
+            <span className="pay-badge">UPI</span>
             <span className="pay-badge">VISA</span>
             <span className="pay-badge">Mastercard</span>
-            <span className="pay-badge">UPI</span>
             <span className="pay-badge">PayPal</span>
-            <span className="pay-badge">Apple Pay</span>
+            <span className="pay-badge">COD</span>
           </div>
         </div>
       </div>
